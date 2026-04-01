@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi niña especial</title>
+    <style>
+        :root {
+            --color-fondo: #fce4ec;
+            --color-texto: #d81b60;
+            --color-primario: #f06292;
+            --fuente-carta: 'Georgia', serif;
+        }
+
+        body {
+            background-color: var(--color-fondo);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden; /* Evita scrolls por los pétalos */
+            position: relative;
+        }
+
+        /* --- RAMAS DE SAKURA EN LAS ESQUINAS (MÁS TRANSPARENTES) --- */
+        .rama-fondo {
+            position: fixed; /* Fijas en la pantalla */
+            z-index: 0;      /* Por detrás de todo */
+            pointer-events: none; /* No interrumpen clics */
+            opacity: 0.3;    /* Reducida la opacidad para que resalten los pétalos */
+            max-width: 300px; /* Ajusta el tamaño máximo de las ramas */
+            height: auto;
+            transition: opacity 0.3s; /* Transición suave */
+        }
+
+        /* Rama arriba a la izquierda (v1) */
+        .rama-v1 {
+            top: 0;
+            left: 0;
+        }
+
+        /* Rama abajo a la derecha (v2) */
+        .rama-v2 {
+            bottom: 0;
+            right: 0;
+        }
+
+        /* --- EFECTO PÉTALOS CAYENDO (Sakura) --- */
+        #contenedor-sakura {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1; /* Por encima de las ramas fijas */
+        }
+
+        .petalo {
+            position: absolute;
+            background-image: url('sakura.png'); /* Asegúrate de tener este archivo */
+            background-size: contain;
+            background-repeat: no-repeat;
+            top: -50px;
+            opacity: 1; /* Pétalos totalmente opacos */
+            animation: caer linear infinite;
+        }
+
+        @keyframes caer {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg) translateX(50px); opacity: 0; }
+        }
+
+        /* --- LOGIN SEGURO --- */
+        #login {
+            position: relative;
+            z-index: 100; /* Por encima del fondo decorativo */
+            text-align: center;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            width: 320px;
+        }
+
+        .titulo-login-contenedor {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .titulo-login-contenedor h2 { margin: 0; color: var(--color-texto); font-size: 22px; }
+
+        .pin-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .pin-input {
+            width: 45px;
+            height: 55px;
+            border: 3px solid var(--color-primario);
+            border-radius: 12px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--color-texto);
+            outline: none;
+        }
+
+        .separador {
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--color-primario);
+            margin: 0 4px;
+        }
+
+        .btn-aceptar {
+            background: var(--color-primario);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .btn-aceptar:hover { background: #e91e63; }
+
+        /* --- SOBRE INTERACTIVO --- */
+        #contenido-carta {
+            display: none;
+            text-align: center;
+            position: relative;
+            z-index: 100;
+        }
+
+        .contenedor-sobre-interactivo {
+            position: relative;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            width: 320px;
+            height: 220px;
+        }
+
+        .sobre-img {
+            position: absolute;
+            width: 100%;
+            max-width: 320px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .sobre-v1 { z-index: 20; }
+        .sobre-v2 { z-index: 10; opacity: 0; }
+
+        .firma-sobre {
+            position: absolute;
+            width: 80px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 25;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .contenedor-sobre-interactivo.abierto .sobre-v1,
+        .contenedor-sobre-interactivo.abierto .firma-sobre {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .contenedor-sobre-interactivo.abierto .sobre-v2 { opacity: 1; }
+
+        /* --- CARTA PERSONALIZADA (MODAL) --- */
+        #mensaje-cumple {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fffdf9;
+            padding: 40px;
+            border-radius: 5px;
+            width: 85%;
+            max-width: 450px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            z-index: 200;
+            border: 1px solid #eee;
+        }
+
+        .carta-titulo {
+            color: var(--color-texto);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 26px;
+            margin-bottom: 20px;
+            font-family: var(--fuente-carta);
+        }
+
+        .img-ramo-titulo {
+            height: 35px;
+            width: auto;
+        }
+
+        .carta-destino {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .carta-cuerpo {
+            font-family: var(--fuente-carta);
+            line-height: 1.6;
+            color: #444;
+            text-align: justify;
+            white-space: pre-line;
+        }
+
+        .carta-firma {
+            margin-top: 30px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 20px;
+            color: var(--color-texto);
+            font-family: 'Brush Script MT', cursive;
+        }
+
+        .btn-cerrar {
+            display: block;
+            margin: 30px auto 0;
+            background: var(--color-primario);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <img src="rama-v1.png" alt="Rama Sakura Arriba" class="rama-fondo rama-v1">
+    <img src="rama-v2.png" alt="Rama Sakura Abajo" class="rama-fondo rama-v2">
+
+    <div id="contenedor-sakura"></div>
+
+    <div id="login">
+        <div class="titulo-login-contenedor">
+            <h2>Hola mi amor</h2>
+            <img src="corazon-firma.png" alt="Firma" style="max-width: 35px;">
+        </div>
+        <p style="color: #666; margin-bottom: 20px; font-size: 14px;">¿Qué fecha importante estamos celebrando?</p>
+        
+        <div class="pin-container">
+            <input type="text" id="p1" class="pin-input" maxlength="1" oninput="mover(this, 'p2')">
+            <input type="text" id="p2" class="pin-input" maxlength="1" oninput="mover(this, 'p3')">
+            <span class="separador">/</span>
+            <input type="text" id="p3" class="pin-input" maxlength="1" oninput="mover(this, 'p4')">
+            <input type="text" id="p4" class="pin-input" maxlength="1" onkeypress="evaluarEnter(event)">
+        </div>
+        <button class="btn-aceptar" onclick="validar()">Aceptar</button>
+        <p id="error" style="color: red; display: none; font-size: 14px; margin-top: 15px;">Fecha incorrecta.</p>
+    </div>
+
+    <div id="contenido-carta">
+        <div id="sobre-interactivo" class="contenedor-sobre-interactivo" onclick="abrirSobre()">
+            <img src="sobre.v2.png" alt="Sobre Abierto" class="sobre-img sobre-v2">
+            <img src="sobre.v1.png" alt="Sobre Cerrado" class="sobre-img sobre-v1">
+            <img src="corazon-firma.png" alt="Firma" class="firma-sobre">
+        </div>
+        <p style="color: var(--color-texto); font-weight: bold; margin-top: 20px;">Toca el sobre para abrirlo</p>
+    </div>
+
+    <div id="mensaje-cumple">
+        <div class="carta-titulo">
+            <span>¡Feliz Cumpleaños Mi Amor!</span>
+            <img src="ramo.png" alt="Rosas" class="img-ramo-titulo">
+        </div>
+        <div class="carta-destino">Para: Yohanna</div>
+        <div class="carta-cuerpo">
+            Quería escribirte algo especial en este día. Gracias de todo corazón por todo el tiempo que has pasado conmigo, cada minuto a tu lado es valioso.
+
+            Quiero agradecerte por todas las veces que, a pesar de la distancia, encontraste la forma de hacerme sonreír y hacerme sentir tan bien, incluso en los momentos en que me hacías apenar un poquito. 
+
+            No importa lo lejos que estemos ahora, quiero que sepas que todavía esperaré cada segundo que tenga que esperar para estar contigo. Eres lo más importante para mí.
+        </div>
+        <div class="carta-despedida" style="margin-top: 20px; color: #444;">Con todo mi amor, siempre tuyo,</div>
+        <div class="carta-firma">Elo</div>
+        <button class="btn-cerrar" onclick="document.getElementById('mensaje-cumple').style.display='none'">Cerrar ❤️</button>
+    </div>
+
+    <script>
+        // --- LÓGICA SAKURA (Pétalos cayendo) ---
+        function crearPetalo() {
+            const contenedor = document.getElementById('contenedor-sakura');
+            const petalo = document.createElement('div');
+            petalo.classList.add('petalo');
+            petalo.style.left = `${Math.random() * window.innerWidth}px`;
+            petalo.style.width = petalo.style.height = `${Math.random() * 20 + 20}px`;
+            petalo.style.animationDuration = `${Math.random() * 5 + 5}s`;
+            contenedor.appendChild(petalo);
+            // Elimina el pétalo después de que caiga para no saturar la memoria
+            setTimeout(() => { petalo.remove(); }, 6000);
+        }
+        setInterval(crearPetalo, 400);
+
+        // --- LÓGICA LOGIN ---
+        function mover(actual, siguienteId) {
+            actual.value = actual.value.replace(/[^0-9]/g, ''); // Solo números
+            if (actual.value.length === 1 && siguienteId) {
+                document.getElementById(siguienteId).focus();
+            }
+        }
+
+        function evaluarEnter(e) {
+            if (e.key === "Enter") {
+                validar();
+            }
+        }
+
+        function validar() {
+            const v1 = document.getElementById('p1').value;
+            const v2 = document.getElementById('p2').value;
+            const v3 = document.getElementById('p3').value;
+            const v4 = document.getElementById('p4').value;
+
+            // PIN: 04 / 04
+            if (v1 === "0" && v2 === "4" && v3 === "0" && v4 === "4") {
+                document.getElementById('login').style.display = 'none';
+                document.getElementById('contenido-carta').style.display = 'block';
+            } else {
+                document.getElementById('error').style.display = 'block';
+                document.querySelectorAll('.pin-input').forEach(i => i.value = "");
+                document.getElementById('p1').focus();
+            }
+        }
+
+        // --- LÓGICA SOBRE ---
+        function abrirSobre() {
+            document.getElementById('sobre-interactivo').classList.add('abierto');
+            // Muestra la carta después de que termine la animación del sobre (0.6s)
+            setTimeout(() => {
+                document.getElementById('mensaje-cumple').style.display = 'block';
+            }, 600);
+        }
+    </script>
+</body>
+</html>
